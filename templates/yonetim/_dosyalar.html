@@ -1,0 +1,28 @@
+{# Ürün, proje ve renk formlarının ortak fotoğraf ve video bölümü #}
+{% if fotograflar %}
+<fieldset class="y-fotolar"><legend>Fotoğraf ve videolar</legend>
+  <ul data-sirali>
+    {% for f in fotograflar %}
+    <li>
+      {% if f.video %}
+      <video src="{{ gorsel_adresi(f) }}#t=0.1" preload="metadata" controls muted playsinline aria-label="Video {{ loop.index }}"></video>
+      {% else %}
+      <img src="{{ gorsel_adresi(f) }}" alt="Fotoğraf {{ loop.index }}">
+      {% endif %}
+      {% set sira = loop.index %}
+      <label>Sıra <select name="sira-{{ f.gorsel }}" aria-label="{{ sira }}. dosyanın sırası">{% for n in range(1, fotograflar|length + 1) %}<option{% if n == sira %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+      <label><input type="checkbox" name="foto_sil" value="{{ f.gorsel }}"> Sil</label>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="not">Sıradaki ilk fotoğraf kapak olur. Değişiklikler Kaydet'e basınca geçerli olur.</p>
+</fieldset>
+{% endif %}
+<div class="alan"><label for="foto">{{ "Yeni fotoğraf veya video ekle (isteğe bağlı)" if kayit else "Fotoğraf ve videolar" }}</label>
+  <input id="foto" name="foto" aria-describedby="foto-hata"{% if "foto" in hatalar %} aria-invalid="true"{% endif %} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple{% if not kayit %} required{% endif %}>
+  <p class="not">Birden fazla seçebilirsiniz, en fazla {{ en_cok_dosya }} dosya. Bir seferde seçtikleriniz toplam 95 MB'ı geçmesin.{% if not kayit %} İlk fotoğraf kapak olur.{% endif %}</p>
+  <p class="hata" id="foto-hata">{{ hatalar.get("foto", "") }}</p></div>
+{% if fotograflar %}
+<div class="alan"><label for="yeni_sira">Yeni eklenenler kaçıncı sırada görünsün?</label>
+  <select id="yeni_sira" name="yeni_sira"><option value="">En sonda</option>{% for n in range(1, fotograflar|length + 1) %}<option value="{{ n }}">{{ n }}. sırada{% if n == 1 %} (kapak){% endif %}</option>{% endfor %}</select></div>
+{% endif %}

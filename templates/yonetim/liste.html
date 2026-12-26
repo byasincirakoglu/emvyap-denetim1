@@ -1,0 +1,22 @@
+{% extends "yonetim/taban.html" %}
+{% block baslik %}{{ bilgi.baslik }}{% endblock %}
+{% block icerik %}
+<div class="y-bas"><h1>{{ bilgi.baslik }}</h1><a class="btn btn-altin" href="{{ url_for('yonetim.form', bolum=bolum) }}">Yeni {{ bilgi.tekil|lower }} ekle</a></div>
+{% if kayitlar %}
+<ul class="y-liste">
+  {% for k in kayitlar %}
+  <li>
+    <img src="{{ gorsel_adresi(k) }}" alt="" width="96" height="72">
+    <div class="y-ad"><strong>{{ k.ad }}</strong><span>{{ k.kategori }}{% if k[bilgi.ikinci] %} · {{ k[bilgi.ikinci] }}{% endif %}</span></div>
+    <a class="btn btn-cizgi btn-kucuk" href="{{ url_for('yonetim.form', bolum=bolum, kayit_id=k.id) }}" aria-label="{{ k.ad }}, düzenle">Düzenle</a>
+    <form method="post" action="{{ url_for('yonetim.sil', bolum=bolum, kayit_id=k.id) }}" data-onay="“{{ k.ad }}” silinsin mi? Bu işlem geri alınamaz.">
+      <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+      <button class="btn btn-sil btn-kucuk" type="submit" aria-label="{{ k.ad }}, sil">Sil</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="bos"><p>Burası henüz boş. İlk kaydı ekleyin, sitede hemen görünsün.</p></div>
+{% endif %}
+{% endblock %}

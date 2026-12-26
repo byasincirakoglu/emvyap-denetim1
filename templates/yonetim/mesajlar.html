@@ -1,0 +1,30 @@
+{% extends "yonetim/taban.html" %}
+{% block baslik %}Mesajlar{% endblock %}
+{% block icerik %}
+<h1>Mesajlar</h1>
+{% if mesajlar %}
+<ul class="y-mesajlar">
+  {% for m in mesajlar %}
+  <li>
+    <div class="y-bas"><h2>{{ m.ad }}</h2><span>{{ m.tarih }}</span></div>
+    <p class="y-iletisim">{{ m.konu }} · <a href="mailto:{{ m.eposta }}">{{ m.eposta }}</a>{% if m.telefon %} · <a href="tel:{{ m.telefon|replace(' ', '') }}">{{ m.telefon }}</a>{% endif %}</p>
+    <p class="y-metin">{{ m.mesaj }}</p>
+    {% if m.posta == "gitti" %}<p class="not">Postayla gönderildi.</p>
+    {% else %}
+    <p class="hata">Postayla gitmedi. {{ m.posta }}</p>
+    <form method="post" action="{{ url_for('yonetim.mesaj_gonder', mesaj_id=m.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+      <button class="btn btn-cizgi btn-kucuk" type="submit" data-bekle="Gönderiliyor...">Postayla gönder</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('yonetim.mesaj_sil', mesaj_id=m.id) }}" data-onay="Bu mesaj silinsin mi? Bu işlem geri alınamaz.">
+      <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+      <button class="btn btn-sil btn-kucuk" type="submit" aria-label="{{ m.ad }} mesajını sil">Sil</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="bos"><p>Henüz mesaj yok. İletişim formundan gelenler burada görünür.</p></div>
+{% endif %}
+{% endblock %}

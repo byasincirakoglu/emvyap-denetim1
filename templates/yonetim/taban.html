@@ -1,0 +1,31 @@
+{% import "_parcalar.html" as p %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block baslik %}Yönetim{% endblock %} | {{ site.ad }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/yonetim.css') }}">
+  <script src="{{ url_for('static', filename='js/yonetim.js') }}" defer></script>
+</head>
+<body class="yonetim">
+  {% block ust %}
+  <header class="y-ust">
+    <nav aria-label="Yönetim menüsü">
+      <a href="{{ url_for('yonetim.liste', bolum='projeler') }}"{% if bolum == "projeler" %} aria-current="page"{% endif %}>Projeler</a>
+      <a href="{{ url_for('yonetim.liste', bolum='urunler') }}"{% if bolum == "urunler" %} aria-current="page"{% endif %}>Ürünler</a>
+      <a href="{{ url_for('yonetim.mesajlar') }}"{% if request.endpoint == "yonetim.mesajlar" %} aria-current="page"{% endif %}>Mesajlar</a>
+    </nav>
+    <a href="{{ url_for('ana_sayfa') }}" target="_blank" rel="noopener">Siteyi aç</a>
+    <form method="post" action="{{ url_for('yonetim.cikis') }}"><input type="hidden" name="csrf" value="{{ csrf_anahtari() }}"><button type="submit">Çıkış yap</button></form>
+  </header>
+  {% endblock %}
+  <main class="y-ana">
+    {% for tur, mesaj in get_flashed_messages(with_categories=true) %}<p class="{{ 'uyari' if tur == 'hata' else 'onay' }}" role="status">{{ mesaj }}</p>{% endfor %}
+    {% block icerik %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block baslik %}{{ site.ad }} | İç Mimarlık, Tasarım ve Uygulama{% endblock %}
+{% block icerik %}
+<section class="hero">
+  <picture>
+    <source media="(max-width: 700px)" srcset="{{ url_for('static', filename='img/hero-mobil.jpg') }}">
+    <img src="{{ url_for('static', filename='img/hero.jpg') }}" alt="Kavisli koltuk, taş sehpa ve şöminesi olan sıcak ışıklı salon" width="1672" height="941" fetchpriority="high">
+  </picture>
+  <div class="hero-metin">
+    <p class="ust-yazi">İç mimarlık · Tasarım · Uygulama · Yapı</p>
+    <h1>Tasarımdan <em>anahtar teslime<i>.</i></em></h1>
+    <p>Konut, ticari ve yapı projelerinde; tasarım, planlama ve uygulamayı bir araya getiren bütüncül çözümler sunuyoruz.</p>
+    <div class="dugmeler">
+      <a class="btn btn-altin" href="{{ url_for('projeler') }}">Projeleri incele {{ p.ikon("ok") }}</a>
+      <a class="btn btn-cizgi" href="{{ url_for('iletisim', konu='Proje teklifi') }}">Teklif al</a>
+    </div>
+  </div>
+</section>
+
+<section class="serit" aria-labelledby="hizmet-baslik">
+  <h2 id="hizmet-baslik" class="gizli">Hizmetlerimiz</h2>
+  <ul class="serit-ic">
+    {% for h in hizmetler %}
+    <li><a href="{{ url_for('hizmetler', _anchor=h.slug) }}">{{ p.ikon(h.ikon) }}<h3>{{ h.ad }}</h3><p>{{ h.ozet }}</p></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block baslik %}Hakkımızda | {{ site.ad }}{% endblock %}
+{% block icerik %}
+<section class="kapak">
+  <img class="kapak-gorsel" src="{{ url_for('static', filename='img/atolye.jpg') }}" alt="Kavisli koltuklu, zeytin ağaçlı ve sıcak ışıklı salon" width="1176" height="941">
+  <div class="kapak-metin">
+    <h1>Hakkımızda</h1>
+    <p class="slogan">Üç kardeş, tek bir hayal, ortak bir vizyon.</p>
+    <p class="giris">Her şey, üç kardeşin ortak bir hayali gerçeğe dönüştürme isteğiyle başladı.</p>
+    <p>EMV Yapı Dekorasyon, aile bağlarımızdan aldığımız güç, tasarıma duyduğumuz tutku ve üretme heyecanımızı bir araya getirerek çıktığımız bu yolculuğun bir sonucudur.</p>
+    <div class="dugmeler">
+      <a class="btn btn-altin" href="{{ url_for('iletisim') }}">Bize ulaşın {{ p.ikon("ok") }}</a>
+      <a class="btn btn-cizgi" href="{{ url_for('projeler') }}">Projelerimiz</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

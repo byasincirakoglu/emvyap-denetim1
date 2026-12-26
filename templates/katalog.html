@@ -1,0 +1,36 @@
+{# Projeler ve Ürünlerimiz sayfalarının ortak düzeni #}
+{% extends "base.html" %}
+{% block govde %}katalog-sayfa{% endblock %}
+{% block betik %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/katalog.css') }}">
+  <script src="{{ url_for('static', filename='js/filtre.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/detay.js') }}" defer></script>
+{% endblock %}
+{% block icerik %}
+<section class="katalog" data-filtre>
+  <div class="katalog-bas">
+    <div><h1>{{ baslik }}</h1><p>{{ giris }}</p></div>
+    {% if kartlar %}<div class="arama"><label for="ara">{{ tekil }} ara</label><input id="ara" type="search" autocomplete="off" data-ara></div>{% endif %}
+  </div>
+  {% if kartlar %}
+  <div class="sekmeler" role="group" aria-label="Kategoriye göre filtrele">
+    <button type="button" data-secim="" aria-pressed="true">Tümü</button>
+    {% for k in kategoriler %}<button type="button" data-secim="{{ k }}" aria-pressed="false">{{ k }}</button>{% endfor %}
+  </div>
+  <div class="katalog-liste" tabindex="0" role="region" aria-label="{{ tekil }} listesi" data-liste>
+    <h2 class="gizli">{{ tekil }} listesi</h2>
+    <div class="izgara izgara-{{ tablo }}">{% for k in kartlar %}{{ p.kart(k) }}{% endfor %}</div>
+    <div class="bos" role="status" data-bos hidden>
+      <p>Aramanıza uygun {{ tekil|lower }} bulunamadı.</p>
+      <button class="btn btn-cizgi" type="button" data-temizle>Tümünü göster</button>
+    </div>
+  </div>
+  {% else %}
+  <div class="bos"><p>Yakında burada olacak.</p></div>
+  {% endif %}
+</section>
+<dialog class="pencere" aria-label="{{ tekil }} ayrıntıları" data-pencere-detay>
+  <button class="pencere-kapat" type="button" aria-label="Kapat" data-pencere-kapat>×</button>
+  <div class="pencere-ic" data-detay></div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,18 @@
+{# Bir ürünün veya projenin sayfası #}
+{% extends "base.html" %}
+{% set proje = tablo == "projeler" %}
+{% block baslik %}{{ kayit.ad }} | {{ site.ad }}{% endblock %}
+{% block aciklama %}{{ kayit.ad }}. {{ kayit.aciklama or site.aciklama }}{% endblock %}
+{% block betik %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/katalog.css') }}">
+  <script src="{{ url_for('static', filename='js/detay.js') }}" defer></script>
+{% endblock %}
+{% block icerik %}
+<div class="kap">
+  <a class="geri" href="{{ url_for(tablo) }}">← {{ "Tüm projeler" if proje else "Tüm ürünler" }}</a>
+  <div data-detay>{% include "_detay.html" %}</div>
+  {% if digerleri %}
+  <section class="bolum"><h2>{{ "Diğer projeler" if proje else "Diğer ürünler" }}</h2><div class="izgara izgara-{{ tablo }} izgara-tek">{% for k in digerleri %}{{ p.kart(k) }}{% endfor %}</div></section>
+  {% endif %}
+</div>
+{% endblock %}

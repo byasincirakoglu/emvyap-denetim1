@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block baslik %}Hizmetler | {{ site.ad }}{% endblock %}
+{% block icerik %}
+<section class="kapak kapak-hizmet">
+  <img class="kapak-gorsel" src="{{ url_for('static', filename='img/hero.jpg') }}" alt="Taş duvara yerleştirilmiş şömine ve kavisli tavan aydınlatması" width="1672" height="941">
+  <div class="kapak-metin">
+    <h1>Hizmetlerimiz</h1>
+    <p class="giris">Tek bir kalem için de, baştan sona bir proje için de çalışabiliriz.</p>
+    <div class="hizmetler">
+      {% for h in hizmetler %}
+      <article id="{{ h.slug }}"{% if h.etiket %} class="one-cikan"{% endif %}>{% if h.etiket %}<span class="etiket">{{ h.etiket }}</span>{% endif %}{{ p.ikon(h.ikon) }}<h2>{{ h.ad }}</h2><p>{{ h.aciklama }}</p></article>
+      {% endfor %}
+    </div>
+    <div class="dugmeler"><a class="btn btn-altin" href="{{ url_for('iletisim', konu='Ücretsiz keşif') }}">Ücretsiz keşif iste {{ p.ikon("ok") }}</a><a class="btn btn-cizgi" href="{{ url_for('iletisim', konu='Proje teklifi') }}">Teklif al</a></div>
+  </div>
+</section>
+{% endblock %}

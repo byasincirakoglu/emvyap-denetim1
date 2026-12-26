@@ -1,0 +1,21 @@
+{% extends "yonetim/taban.html" %}
+{% block baslik %}Giriş{% endblock %}
+{% block ust %}{% endblock %}
+{% block icerik %}
+<div class="y-giris">
+  <div class="logo">{{ p.logo() }}</div>
+  <h1>Yönetim girişi</h1>
+  {% if sifre_var %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+    <div class="alan"><label for="sifre">Şifre</label>
+      <input id="sifre" name="sifre" type="password" autocomplete="current-password" required autofocus aria-describedby="sifre-hata"{% if hata %} aria-invalid="true"{% endif %}>
+      <p class="hata" id="sifre-hata" role="alert">{{ hata }}</p></div>
+    <button class="btn btn-altin" type="submit">Giriş yap</button>
+  </form>
+  {% else %}
+  <p>Henüz şifre belirlenmemiş. Sitenin klasöründe terminali açıp şu komutu çalıştırın, sonra bu sayfayı yenileyin:</p>
+  <code>.venv\Scripts\python -m flask sifre</code>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "yonetim/taban.html" %}
+{% block baslik %}{{ tekil }} {{ "düzenle" if kayit else "ekle" }}{% endblock %}
+{% macro hata(alan) %}<p class="hata" id="{{ alan }}-hata">{{ hatalar.get(alan, "") }}</p>{% endmacro %}
+{% macro nitelik(alan) %}id="{{ alan }}" name="{{ alan }}" aria-describedby="{{ alan }}-hata"{% if alan in sinirlar %} maxlength="{{ sinirlar[alan] }}"{% endif %}{% if alan in hatalar %} aria-invalid="true"{% endif %}{% endmacro %}
+{% block icerik %}
+<h1>{{ tekil }} {{ "düzenle" if kayit else "ekle" }}</h1>
+<form class="y-form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+  {% include "yonetim/_dosyalar.html" %}
+  <div class="alan"><label for="ad">{{ tekil }} adı</label>
+    <input {{ nitelik("ad") }} value="{{ degerler.ad }}" required>{{ hata("ad") }}</div>
+  <div class="alan"><label for="kategori">Kategori</label>
+    <input {{ nitelik("kategori") }} value="{{ degerler.kategori }}" list="kategoriler" autocomplete="off" required>
+    <datalist id="kategoriler">{% for k in kategoriler %}<option value="{{ k }}">{% endfor %}</datalist>
+    <p class="not">Listeden seçin ya da yeni bir kategori yazın.</p>{{ hata("kategori") }}</div>
+  {% if "konum" in degerler %}
+  <div class="alan"><label for="konum">Konum (isteğe bağlı)</label>
+    <input {{ nitelik("konum") }} value="{{ degerler.konum }}">{{ hata("konum") }}</div>
+  {% endif %}
+  {% for alan, etiket in [("olcu", "Ölçü"), ("kalinlik", "Kalınlık"), ("malzeme", "Malzeme"), ("kullanim", "Kullanım alanı")] if alan in degerler %}
+  <div class="alan"><label for="{{ alan }}">{{ etiket }} (isteğe bağlı)</label>
+    <input {{ nitelik(alan) }} value="{{ degerler[alan] }}">{{ hata(alan) }}</div>
+  {% endfor %}
+  {% if "trendyol" in degerler and not renkler %}
+  <div class="alan"><label for="trendyol">Trendyol linki (isteğe bağlı)</label>
+    <input {{ nitelik("trendyol") }} inputmode="url" autocomplete="off" value="{{ degerler.trendyol }}">
+    <p class="not">Ürünün Trendyol sayfasını açıp adresini buraya yapıştırın. Müşteri ürüne tıklayınca görür.</p>{{ hata("trendyol") }}</div>
+  {% endif %}
+  {% if "aciklama" in degerler %}
+  <div class="alan"><label for="aciklama">Açıklama (isteğe bağlı)</label>
+    <textarea {{ nitelik("aciklama") }} rows="5">{{ degerler.aciklama }}</textarea>{{ hata("aciklama") }}</div>
+  {% endif %}
+  {% if "maddeler" in degerler %}
+  <div class="alan"><label for="maddeler">Özellikler (isteğe bağlı)</label>
+    <textarea {{ nitelik("maddeler") }} rows="5">{{ degerler.maddeler }}</textarea>
+    <p class="not">Her satıra bir özellik yazın. Örnek: Kolay uygulama</p>{{ hata("maddeler") }}</div>
+  {% endif %}
+  <div class="dugmeler"><button class="btn btn-altin" type="submit" data-bekle="Yükleniyor, sayfayı kapatmayın">Kaydet</button><a class="btn btn-cizgi" href="{{ url_for('yonetim.liste', bolum=bolum) }}">Vazgeç</a></div>
+</form>
+{% if kayit and bolum == "urunler" %}
+<section id="renkler" class="y-renkler">
+  <div class="y-bas"><h2>Renkler</h2><a class="btn btn-altin btn-kucuk" href="{{ url_for('yonetim.renk_formu', urun_id=kayit.id) }}">Yeni renk ekle</a></div>
+  <p class="not">Her rengin kendi fotoğrafları olur. Ürünün kapağı dışındaki fotoğraf ve videoları bütün renklerde görünür.</p>
+  {% if renkler %}
+  <ul class="y-liste">
+    {% for r in renkler %}
+    <li>
+      <img src="{{ gorsel_adresi(r) }}" alt="" width="96" height="72">
+      <div class="y-ad y-renk">{{ p.renk_noktasi(r.kod) }}<strong>{{ r.ad }}</strong></div>
+      <a class="btn btn-cizgi btn-kucuk" href="{{ url_for('yonetim.renk_formu', urun_id=kayit.id, renk_id=r.id) }}" aria-label="{{ r.ad }}, düzenle">Düzenle</a>
+      <form method="post" action="{{ url_for('yonetim.renk_sil', urun_id=kayit.id, renk_id=r.id) }}" data-onay="“{{ r.ad }}” rengi silinsin mi? Bu işlem geri alınamaz.">
+        <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+        <button class="btn btn-sil btn-kucuk" type="submit" aria-label="{{ r.ad }}, sil">Sil</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <form class="y-linkler" method="post" action="{{ url_for('yonetim.renk_linkleri', urun_id=kayit.id) }}">
+    <h2>Trendyol linkleri</h2>
+    <p class="not">Her rengin kendi Trendyol sayfasını yapıştırın. Boş bırakılan renkte Trendyol düğmesi görünmez.</p>
+    <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+    {% for r in renkler %}
+    <div><label for="link-{{ r.id }}">{{ p.renk_noktasi(r.kod) }}{{ r.ad }}</label>
+      <input id="link-{{ r.id }}" name="link-{{ r.id }}" inputmode="url" autocomplete="off" maxlength="{{ sinirlar.trendyol }}" value="{{ r.trendyol }}"></div>
+    {% endfor %}
+    <button class="btn btn-altin" type="submit">Linkleri kaydet</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

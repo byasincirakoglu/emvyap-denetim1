@@ -1,0 +1,61 @@
+{# Ürün ve proje ayrıntısı: hem kendi sayfasında hem açılır pencerede kullanılır #}
+{% import "_parcalar.html" as p %}
+{% set tam_ad = kayit.ad ~ (", " ~ secili.ad if secili else "") %}
+<section class="detay">
+    <div class="galeri" data-galeri>
+      <div class="galeri-ana">
+        <button class="galeri-buyut" type="button" data-buyut aria-label="Fotoğrafı büyüt"><img src="{{ gorsel_adresi(fotograflar[0]) }}" alt="{{ tam_ad }}, fotoğraf 1" data-ana></button>
+        <video class="galeri-video" controls playsinline preload="metadata" aria-label="{{ tam_ad }} videosu" data-video hidden></video>
+        {% if fotograflar|length > 1 %}
+        <button class="galeri-ok onceki" type="button" data-yon="-1" aria-label="Önceki">{{ p.ikon("ok") }}</button>
+        <button class="galeri-ok sonraki" type="button" data-yon="1" aria-label="Sonraki">{{ p.ikon("ok") }}</button>
+        <p class="galeri-sayi" aria-live="polite" data-sayi>1 / {{ fotograflar|length }}</p>
+        {% endif %}
+      </div>
+      <ul class="galeri-kucuk"{% if fotograflar|length < 2 %} hidden{% endif %}>
+        {% for f in fotograflar %}
+        <li><a href="{{ gorsel_adresi(f) }}" data-kucuk{% if f.video %} data-tur="video"{% endif %} aria-label="{{ 'Video' if f.video else 'Fotoğraf' }} {{ loop.index }}"{% if loop.first %} aria-current="true"{% endif %}>{% if f.video %}<video src="{{ gorsel_adresi(f) }}#t=0.1" preload="metadata" muted playsinline tabindex="-1"></video>{{ p.ikon("oynat") }}{% else %}<img src="{{ gorsel_adresi(f) }}" alt="">{% endif %}</a></li>
+        {% endfor %}
+      </ul>
+      <dialog class="galeri-pencere" aria-label="{{ tam_ad }} fotoğrafları" data-pencere>
+        <img src="{{ gorsel_adresi(fotograflar[0]) }}" alt="{{ tam_ad }}, fotoğraf 1" data-buyuk>
+        {% if fotograflar|rejectattr("video")|list|length > 1 %}
+        <button class="galeri-ok onceki" type="button" data-yon="-1" aria-label="Önceki fotoğraf">{{ p.ikon("ok") }}</button>
+        <button class="galeri-ok sonraki" type="button" data-yon="1" aria-label="Sonraki fotoğraf">{{ p.ikon("ok") }}</button>
+        {% endif %}
+        <button class="galeri-kapat" type="button" data-kapat>Kapat</button>
+      </dialog>
+    </div>
+    <div class="detay-bilgi">
+      <p class="detay-ust">{{ kayit.kategori }}</p>
+      <h1>{{ kayit.ad }}</h1>
+      {% if secili %}<p class="detay-secili">Renk: <strong>{{ secili.ad }}</strong></p>{% endif %}
+      {% if kayit.aciklama %}<p class="detay-aciklama">{{ kayit.aciklama }}</p>{% endif %}
+      {% set satirlar = [("Konum", kayit.konum)] if tablo == "projeler" else [
+        ("Ölçü", kayit.olcu), ("Kalınlık", kayit.kalinlik), ("Malzeme", kayit.malzeme), ("Kullanım", kayit.kullanim),
+      ] %}
+      {% if satirlar|selectattr(1)|list %}
+      <dl class="ozellikler">{% for ad, deger in satirlar if deger %}<div><dt>{{ ad }}</dt><dd>{{ deger }}</dd></div>{% endfor %}</dl>
+      {% endif %}
+      {% if renkler %}
+      <h2>Renk seçenekleri</h2>
+      <ul class="renkler">
+        {% for r in renkler %}
+        <li><a href="{{ url_for('urun_detay', slug=kayit.slug, renk=r.slug) }}" data-renk="{{ r.slug }}"{% if r.id == secili.id %} aria-current="true"{% endif %}>{{ p.renk_noktasi(r.kod) }}{{ r.ad }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if tablo == "urunler" and kayit.maddeler %}
+      <ul class="maddeler">{% for m in kayit.maddeler.splitlines() if m.strip() %}<li>{{ m.strip() }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if tablo == "urunler" %}
+      {# Renkli ürünlerde her rengin kendi linki vardır. #}
+      {% set trendyol = secili.trendyol if secili else kayit.trendyol %}
+      {% set urun_adi = kayit.ad ~ (" (" ~ secili.ad ~ ")" if secili else "") %}
+      <div class="dugmeler">
+        {% if trendyol %}<a class="btn btn-altin" href="{{ trendyol }}" target="_blank" rel="noopener">{{ p.ikon("canta") }} Trendyol'da gör</a>{% endif %}
+        <a class="btn btn-whatsapp" href="{{ whatsapp('Merhaba, ' ~ urun_adi ~ ' ürününün fiyatını öğrenebilir miyim?') }}" target="_blank" rel="noopener">{{ p.whatsapp_ikonu() }} Fiyat al</a>
+      </div>
+      {% endif %}
+    </div>
+</section>

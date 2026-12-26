@@ -1,0 +1,69 @@
+{% import "_parcalar.html" as p %}
+{% set menu = [
+  ("ana_sayfa", "Ana Sayfa"), ("hizmetler", "Hizmetler"), ("projeler", "Projeler"),
+  ("urunler", "Ürünlerimiz"), ("hakkimizda", "Hakkımızda"), ("iletisim", "İletişim"),
+] %}
+{% set aktif = {"urun_detay": "urunler", "proje_detay": "projeler"}.get(request.endpoint, request.endpoint) %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}{{ site.ad }}{% endblock %}</title>
+  <meta name="description" content="{% block aciklama %}{{ site.aciklama }}{% endblock %}">
+  <meta name="theme-color" content="#12100e">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dil.css') }}">
+  <script src="{{ url_for('static', filename='js/ortak.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/dil.js') }}" defer></script>
+  {% block betik %}{% endblock %}
+</head>
+<body class="{% block govde %}{{ 'tam-ekran' if aktif == 'ana_sayfa' }}{% endblock %}">
+  <a class="atla" href="#icerik">İçeriğe geç</a>
+
+  <header class="ust">
+    <div class="ust-ic">
+      <a class="logo notranslate" href="{{ url_for('ana_sayfa') }}" aria-label="{{ site.ad }}, ana sayfa">{{ p.logo() }}</a>
+      <nav id="menu" class="menu" aria-label="Ana menü">
+        {% for uc, ad in menu %}
+        <a href="{{ url_for(uc) }}"{% if uc == aktif %} aria-current="page"{% endif %}>{{ ad }}</a>
+        {% endfor %}
+      </nav>
+      <div class="dil notranslate" translate="no">
+        <span aria-hidden="true">{{ dil[:2]|upper }}</span>
+        <select id="dil" data-dil="{{ dil }}" aria-label="Dil seçimi" autocomplete="off">
+          {% for kod, ad in diller %}<option value="{{ kod }}"{% if kod == dil %} selected{% endif %}>{{ ad }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="menu-dugme" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menü"><i></i><i></i></button>
+    </div>
+  </header>
+
+  <main id="icerik">{% block icerik %}{% endblock %}</main>
+
+  {% if aktif != "ana_sayfa" %}
+  <footer class="alt">
+    <div class="kap alt-ic">
+      <div class="logo notranslate">{{ p.logo() }}</div>
+      <ul>
+        <li><a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">{{ p.ikon("instagram") }}{{ site.instagram }}</a></li>
+        <li><a href="{{ whatsapp() }}" target="_blank" rel="noopener">{{ p.ikon("telefon") }}{{ site.telefon }}</a></li>
+        {% if site.eposta %}<li>{{ p.eposta(site.eposta) }}</li>{% endif %}
+        {% if site.trendyol_url %}<li><a href="{{ site.trendyol_url }}" target="_blank" rel="noopener">{{ p.ikon("canta") }}Trendyol</a></li>{% endif %}
+      </ul>
+    </div>
+    <p class="kap telif">© {{ yil }} {{ site.ad }}</p>
+  </footer>
+  {% endif %}
+
+  <div class="sosyal">
+    <a class="s-instagram" href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener" aria-label="Instagram sayfamız" title="Instagram sayfamız">{{ p.ikon("instagram") }}</a>
+    <a class="s-whatsapp" href="{{ whatsapp('Merhaba, bilgi almak istiyorum.') }}" target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın" title="WhatsApp'tan yazın">{{ p.whatsapp_ikonu() }}</a>
+  </div>
+
+  <div id="google-ceviri"></div>
+  <p class="bildirim" role="status" data-bildirim></p>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block baslik %}İletişim | {{ site.ad }}{% endblock %}
+{% block betik %}<script src="{{ url_for('static', filename='js/iletisim.js') }}" defer></script>{% endblock %}
+
+{% macro hata(alan) %}<p class="hata" id="{{ alan }}-hata">{{ hatalar.get(alan, "") }}</p>{% endmacro %}
+{% macro nitelik(alan) %}id="{{ alan }}" name="{{ alan }}" aria-describedby="{{ alan }}-hata"{% if alan in hatalar %} aria-invalid="true"{% endif %}{% endmacro %}
+
+{% block icerik %}
+<section class="kapak kapak-iletisim">
+  <img class="kapak-gorsel" src="{{ url_for('static', filename='img/atolye.jpg') }}" alt="" width="1176" height="941">
+  <div class="kapak-metin">
+    <h1>İletişim</h1>
+    <p class="giris">Projeniz, ürün talebiniz veya iş birliği için bizimle iletişime geçin.</p>
+    <ul class="kanallar">
+      <li><a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">{{ p.ikon("instagram") }}{{ site.instagram }}</a></li>
+      <li><a href="{{ whatsapp() }}" target="_blank" rel="noopener">{{ p.ikon("telefon") }}{{ site.telefon }}</a></li>
+      {% if site.eposta %}<li>{{ p.eposta(site.eposta) }}</li>{% endif %}
+      {% if site.trendyol_url %}<li><a href="{{ site.trendyol_url }}" target="_blank" rel="noopener">{{ p.ikon("canta") }}Trendyol</a></li>{% endif %}
+      {% if site.adres %}<li><a class="notranslate" href="https://www.google.com/maps/search/?api=1&amp;query={{ site.adres|urlencode }}" target="_blank" rel="noopener">{{ p.ikon("konum") }}{{ site.adres }}</a></li>{% endif %}
+    </ul>
+  </div>
+
+  <form id="form" class="form" method="post" action="{{ url_for('iletisim', _anchor='form') }}" novalidate>
+    <h2>Bize yazın</h2>
+    {% for mesaj in get_flashed_messages() %}<p class="onay" role="status">{{ mesaj }}</p>{% endfor %}
+    {% if hatalar.genel %}<p class="hata" role="alert">{{ hatalar.genel }}</p>{% endif %}
+    <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+    <div class="tuzak" aria-hidden="true"><label>Boş bırakın <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <div class="alan"><label for="ad">Ad soyad</label>
+      <input {{ nitelik("ad") }} value="{{ form.ad }}" maxlength="{{ sinirlar.ad }}" autocomplete="name" required>{{ hata("ad") }}</div>
+    <div class="alan"><label for="eposta">E-posta</label>
+      <input {{ nitelik("eposta") }} type="email" value="{{ form.eposta }}" maxlength="{{ sinirlar.eposta }}" autocomplete="email" required>{{ hata("eposta") }}</div>
+    <div class="alan"><label for="telefon">Telefon (isteğe bağlı)</label>
+      <input {{ nitelik("telefon") }} type="tel" value="{{ form.telefon }}" maxlength="{{ sinirlar.telefon }}" autocomplete="tel">{{ hata("telefon") }}</div>
+    <div class="alan"><label for="konu">Konu</label>
+      <select {{ nitelik("konu") }} required>
+        <option value="">Seçin</option>
+        {% for k in konular %}<option{% if k == form.konu %} selected{% endif %}>{{ k }}</option>{% endfor %}
+      </select>{{ hata("konu") }}</div>
+    <div class="alan tam"><label for="mesaj">Mesajınız</label>
+      <textarea {{ nitelik("mesaj") }} rows="5" maxlength="{{ sinirlar.mesaj }}" required>{{ form.mesaj }}</textarea>{{ hata("mesaj") }}</div>
+    <button class="btn btn-altin tam" type="submit">Gönder {{ p.ikon("ok") }}</button>
+    <p class="not tam">Bilgilerinizi yalnızca talebinize dönmek için kullanırız.</p>
+  </form>
+</section>
+{% endblock %}

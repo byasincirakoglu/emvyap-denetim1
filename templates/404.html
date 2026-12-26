@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block baslik %}Sayfa bulunamadı | {{ site.ad }}{% endblock %}
+{% block icerik %}
+<section class="kap sayfa-bas bulunamadi">
+  <h1>Bu sayfa bulunamadı</h1>
+  <p class="giris">Adres değişmiş ya da ürün kaldırılmış olabilir.</p>
+  <div class="dugmeler"><a class="btn btn-altin" href="{{ url_for('ana_sayfa') }}">Ana sayfaya dön</a><a class="btn btn-cizgi" href="{{ url_for('urunler') }}">Ürünlere git</a></div>
+</section>
+{% endblock %}
